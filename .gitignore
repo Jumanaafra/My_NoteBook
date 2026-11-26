@@ -1,0 +1,4 @@
+node_modules/
+dist/
+*.zip
+gpt-notebook-v0.3 (1)/

@@ -1,0 +1,227 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Everything here is loaded inside the notebook's Shadow DOM, so these rules
+ * cannot affect ChatGPT. Tailwind's preflight is off; this is a minimal reset.
+ */
+:host {
+  all: initial;
+}
+
+.gn-root {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #1f2937;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.gn-root) *,
+:where(.gn-root) *::before,
+:where(.gn-root) *::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: #e5e7eb;
+}
+
+/* :where() keeps these resets at zero specificity so Tailwind utilities always win. */
+:where(.gn-root) button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  line-height: inherit;
+}
+:where(.gn-root) button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+:where(.gn-root) input {
+  font: inherit;
+  margin: 0;
+  border: 0;
+}
+.gn-root button:focus-visible,
+.gn-root input:focus-visible {
+  outline: 2px solid var(--gn-accent, #3b82f6);
+  outline-offset: 1px;
+}
+
+/* Header / footer icon buttons on the cover */
+.gn-icon-btn {
+  display: inline-flex;
+  height: 30px;
+  width: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  opacity: 0.85;
+}
+.gn-icon-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.14);
+  opacity: 1;
+}
+
+/* Toolbar buttons */
+.gn-tool {
+  display: inline-flex;
+  height: 28px;
+  width: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: #4b5563;
+}
+.gn-tool:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111827;
+}
+.gn-tool-active,
+.gn-tool-active:not(:disabled):hover {
+  background: #fff;
+  color: var(--gn-accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.gn-range {
+  accent-color: var(--gn-accent, #3b82f6);
+  height: 4px;
+}
+
+/* ---------------- Paper ---------------- */
+
+.gn-viewport {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+}
+
+.gn-editor:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.gn-editor * {
+  line-height: inherit;
+}
+.gn-editor p,
+.gn-editor div,
+.gn-editor h1,
+.gn-editor h2,
+.gn-editor h3 {
+  margin: 0;
+}
+.gn-editor ul,
+.gn-editor ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.gn-editor img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px 0;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+::highlight(gn-search) {
+  background-color: rgba(250, 204, 21, 0.75);
+  color: inherit;
+}
+.gn-editor b,
+.gn-editor strong {
+  font-weight: 700;
+}
+
+/* ---------------- Page turn ---------------- */
+
+.gn-leaf {
+  transform-origin: left center;
+  backface-visibility: hidden;
+  will-change: transform;
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.25);
+}
+.gn-leaf-next {
+  animation: gn-turn-out 620ms cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+.gn-leaf-prev {
+  animation: gn-turn-in 620ms cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+@keyframes gn-turn-out {
+  0% {
+    transform: rotateY(0deg);
+  }
+  30% {
+    transform: rotateY(-24deg) skewY(-1deg);
+  }
+  100% {
+    transform: rotateY(-96deg) skewY(-2deg);
+  }
+}
+@keyframes gn-turn-in {
+  0% {
+    transform: rotateY(-96deg) skewY(-2deg);
+  }
+  70% {
+    transform: rotateY(-24deg) skewY(-1deg);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+
+/* The leaf darkens as it turns away from the light */
+.gn-leaf-shade {
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.35));
+}
+.gn-shade-out {
+  animation: gn-fade-in 620ms ease-in forwards;
+}
+.gn-shade-in {
+  animation: gn-fade-out 620ms ease-out forwards;
+}
+
+/* Shadow the turning leaf casts on the sheet beneath */
+.gn-turn-cast {
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 70%);
+}
+.gn-cast-out {
+  animation: gn-fade-out 620ms ease-in forwards;
+}
+.gn-cast-in {
+  animation: gn-fade-in 620ms ease-out forwards;
+}
+
+@keyframes gn-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes gn-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-leaf,
+  .gn-leaf-shade,
+  .gn-turn-cast {
+    animation-duration: 1ms !important;
+  }
+}

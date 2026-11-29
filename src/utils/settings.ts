@@ -17,6 +17,7 @@ export function defaultSettings(): UiSettings {
     height: DEFAULT_HEIGHT,
     activeNotebookId: null,
     lastPageIndex: 0,
+    lastPageByNotebook: {},
     mode: 'type',
     pen: {
       penColor: '',
@@ -43,7 +44,7 @@ export async function loadSettings(): Promise<UiSettings> {
       stored = raw ? (JSON.parse(raw) as Partial<UiSettings>) : undefined;
     }
     if (!stored) return base;
-    return { ...base, ...stored, pen: { ...base.pen, ...(stored.pen ?? {}) } };
+    return { ...base, ...stored, pen: { ...base.pen, ...(stored.pen ?? {}) }, lastPageByNotebook: { ...(stored.lastPageByNotebook ?? {}) } };
   } catch {
     return base;
   }

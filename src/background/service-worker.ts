@@ -44,7 +44,17 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   await toggle(target);
 });
 
-chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message: RuntimeMessage, sender, sendResponse) => {
+  if (message?.type === 'export:open') {
+    // The print view is an extension page: it reads the notes straight from IndexedDB
+    // and is not affected by the website's styles or security rules.
+    const url = chrome.runtime.getURL(`export.html?nb=${encodeURIComponent(message.notebookId)}&pages=${message.pageIds.map(encodeURIComponent).join(',')}&w=${Math.round(message.width) || 400}`);
+    chrome.tabs
+      .create({ url, index: sender.tab ? sender.tab.index + 1 : undefined, openerTabId: sender.tab?.id })
+      .then(() => sendResponse({ ok: true }))
+      .catch((err: unknown) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
   if (!message || typeof message.type !== 'string' || !message.type.startsWith('db:')) return false;
   handleDbRequest(message as Extract<RuntimeMessage, { type: `db:${string}` }>)
     .then((data) => sendResponse({ ok: true, data }))

@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "GPT Notebook",
+  "version": "0.3.0",
+  "description": "A realistic notebook that floats above any website. Type, handwrite and keep homework notes.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Toggle GPT Notebook (Alt+Shift+N)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "scripting"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-notebook": {
+      "suggested_key": {
+        "default": "Alt+Shift+N"
+      },
+      "description": "Show or hide the notebook"
+    }
+  }
+}

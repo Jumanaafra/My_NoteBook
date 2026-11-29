@@ -1,0 +1,77 @@
+@page {
+  size: A4;
+  margin: 10mm;
+}
+html,
+body {
+  margin: 0;
+  background: #e5e7eb;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+/* Keep paper colour, ruled lines and highlighter in the PDF. */
+* {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.gn-print-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #111827;
+  color: #fff;
+  font-size: 14px;
+}
+.gn-print-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gn-print {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0 48px;
+}
+.gn-print-sheet {
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  break-after: page;
+}
+.gn-print-sheet:last-child {
+  break-after: auto;
+}
+.gn-print .gn-editor img {
+  cursor: default;
+  box-shadow: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .gn-print {
+    display: block;
+    padding: 0;
+  }
+  .gn-print-sheet {
+    box-shadow: none;
+    margin: 0 auto;
+  }
+}

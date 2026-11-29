@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GPT Notebook",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A realistic notebook that floats above any website. Type, handwrite and keep homework notes.",
   "icons": {
     "16": "icons/icon16.png",

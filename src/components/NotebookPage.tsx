@@ -18,18 +18,22 @@ interface Props {
   onHtmlChange?: (html: string) => void;
   onStrokesChange?: (strokes: Stroke[]) => void;
   onEditorRef?: (el: HTMLDivElement | null) => void;
+  /** Canvas resolution override (the PDF export renders ink at 2x for sharp print). */
+  pixelRatio?: number;
+  /** Overrides the sheet's minimum height (the PDF export fits pages to A4 proportions). */
+  minHeight?: number;
 }
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
-export default function NotebookPage({ page, pageNumber, theme, paper, font, readOnly, mode = 'type', pen, onHtmlChange, onStrokesChange, onEditorRef }: Props) {
+export default function NotebookPage({ page, pageNumber, theme, paper, font, readOnly, mode = 'type', pen, onHtmlChange, onStrokesChange, onEditorRef, pixelRatio, minHeight }: Props) {
   const drawing = !readOnly && mode !== 'type';
   const tool = mode === 'type' ? 'pen' : mode;
   const size = !pen ? 2 : tool === 'pen' ? pen.penSize : tool === 'highlighter' ? pen.highlighterSize : pen.eraserSize;
   const color = !pen ? theme.ink : tool === 'highlighter' ? pen.highlighterColor : pen.penColor || theme.ink;
 
   return (
-    <div className="gn-sheet relative w-full" style={{ ...paperBackground(theme, paper), minHeight: PAGE_HEIGHT }}>
+    <div className="gn-sheet relative flex w-full flex-col" style={{ ...paperBackground(theme, paper), minHeight: minHeight ?? PAGE_HEIGHT }}>
       {/* Header area of the sheet */}
       <div
         className="pointer-events-none absolute right-5 top-4 select-none font-hand text-[12px]"
@@ -59,6 +63,7 @@ export default function NotebookPage({ page, pageNumber, theme, paper, font, rea
           size={size}
           eraserMode={pen?.eraserMode ?? 'partial'}
           onChange={readOnly ? undefined : onStrokesChange}
+          pixelRatio={pixelRatio}
         />
       </div>
 

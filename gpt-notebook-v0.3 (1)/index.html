@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GPT Notebook – dev preview</title>
+    <style>
+      /* A rough stand-in for the ChatGPT layout, to check the notebook never blocks it. */
+      body { margin: 0; font-family: system-ui, sans-serif; background: #212121; color: #ececec; height: 100vh; display: flex; }
+      aside { width: 260px; background: #171717; padding: 16px; }
+      main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 24px; }
+      .composer { width: min(720px, 90%); display: flex; gap: 8px; background: #303030; border-radius: 24px; padding: 10px 12px; }
+      .composer textarea { flex: 1; background: transparent; border: 0; color: inherit; resize: none; font: inherit; outline: none; }
+      .composer button { border-radius: 999px; border: 0; width: 34px; height: 34px; }
+    </style>
+  </head>
+  <body>
+    <aside>Fake sidebar</aside>
+    <main>
+      <p id="log" style="opacity: 0.6"></p>
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Message ChatGPT (fake)"></textarea>
+        <button id="send" type="button">↑</button>
+      </div>
+    </main>
+    <script>
+      // Mimics ChatGPT: typing anywhere on the page focuses the message box.
+      document.addEventListener('keydown', (e) => {
+        if (e.target === document.body) document.getElementById('prompt').focus();
+        document.getElementById('log').textContent = 'page saw key: ' + e.key;
+      });
+      document.getElementById('send').onclick = () => (document.getElementById('log').textContent = 'send clicked');
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

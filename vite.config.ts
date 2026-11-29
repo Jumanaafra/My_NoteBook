@@ -11,6 +11,7 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
  * passes, each a single self-contained IIFE file:
  *   vite build --mode content     -> dist/content.js  (React UI, CSS inlined)
  *   vite build --mode background  -> dist/background.js (service worker + IndexedDB)
+ *   vite build --mode export      -> dist/export.html  (print view for "Export PDF")
  * `npm run dev` (mode "preview") serves index.html, a fake ChatGPT page for UI work.
  */
 const copyManifest = (): Plugin => ({
@@ -55,6 +56,21 @@ export default defineConfig(({ mode }) => {
           formats: ['iife'],
           fileName: () => 'content.js',
         },
+      },
+    };
+  }
+
+  if (mode === 'export') {
+    // The "Export PDF" print view: an ordinary extension page (export.html).
+    return {
+      define,
+      base: './',
+      publicDir: false,
+      plugins: [react()],
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        rollupOptions: { input: resolve(__dirname, 'export.html') },
       },
     };
   }

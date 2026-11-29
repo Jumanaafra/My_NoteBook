@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bold, Eraser, Highlighter, Italic, Keyboard, List, ListOrdered, PenLine, Redo2, Strikethrough, Trash2, Underline, Undo2 } from 'lucide-react';
+import { Bold, Eraser, Highlighter, ImagePlus, Italic, Keyboard, List, ListOrdered, PenLine, Redo2, Strikethrough, Trash2, Underline, Undo2 } from 'lucide-react';
 import type { EraserMode, NotebookTheme, PenSettings, WritingMode } from '../types/notebook';
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
   onModeChange: (mode: WritingMode) => void;
   onPenChange: (patch: Partial<PenSettings>) => void;
   onFormat: (command: string) => void;
+  onInsertImage: () => void;
   onUndo: () => void;
   onRedo: () => void;
   onClearDrawing: () => void;
@@ -94,6 +95,10 @@ export default function NotebookToolbar(p: Props) {
                 <Icon size={16} />
               </button>
             ))}
+            <span className="mx-1 h-5 w-px bg-neutral-200" />
+            <button type="button" className={btn()} title="Insert image or screenshot (or paste with Ctrl+V)" aria-label="Insert image" onMouseDown={keepFocus} onClick={p.onInsertImage}>
+              <ImagePlus size={16} />
+            </button>
           </div>
         )}
 

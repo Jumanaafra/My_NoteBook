@@ -63,6 +63,8 @@ export interface UiSettings {
   height: number;
   activeNotebookId: string | null;
   lastPageIndex: number;
+  /** Last open page of every subject notebook, so switching back returns to it. */
+  lastPageByNotebook: Record<string, number>;
   mode: WritingMode;
   pen: PenSettings;
   pageTurnAnimation: boolean;
@@ -96,8 +98,12 @@ export type DbRequest =
   | { type: 'db:putNotebook'; notebook: Notebook }
   | { type: 'db:getPages'; notebookId: string }
   | { type: 'db:putPage'; page: NotebookPage }
-  | { type: 'db:deletePage'; id: string };
+  | { type: 'db:deletePage'; id: string }
+  | { type: 'db:deleteNotebook'; id: string };
 
 export type DbResponse<T = unknown> = { ok: true; data: T } | { ok: false; error: string };
 
-export type RuntimeMessage = DbRequest | { type: 'notebook:ping' };
+export type RuntimeMessage =
+  | DbRequest
+  | { type: 'notebook:ping' }
+  | { type: 'export:open'; notebookId: string; pageIds: string[]; width: number };

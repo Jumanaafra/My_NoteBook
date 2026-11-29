@@ -60,6 +60,25 @@ export const notebookDB = {
     ),
   putPage: (page: NotebookPage) => run(PAGES, 'readwrite', (s) => s.put(page)).then(() => page),
   deletePage: (id: string) => run(PAGES, 'readwrite', (s) => s.delete(id)).then(() => true),
+  /** Deletes a subject notebook together with all of its pages, in one transaction. */
+  deleteNotebook: (id: string) =>
+    openDB().then(
+      (db) =>
+        new Promise<boolean>((resolve, reject) => {
+          const tx = db.transaction([NOTEBOOKS, PAGES], 'readwrite');
+          tx.objectStore(NOTEBOOKS).delete(id);
+          const req = tx.objectStore(PAGES).index('notebookId').openKeyCursor(IDBKeyRange.only(id));
+          req.onsuccess = () => {
+            const cursor = req.result;
+            if (!cursor) return;
+            tx.objectStore(PAGES).delete(cursor.primaryKey);
+            cursor.continue();
+          };
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        }),
+    ),
 };
 
 /** Executes a DB request. Used by the service worker message handler. */
@@ -77,6 +96,8 @@ export async function handleDbRequest(req: DbRequest): Promise<unknown> {
       return notebookDB.putPage(req.page);
     case 'db:deletePage':
       return notebookDB.deletePage(req.id);
+    case 'db:deleteNotebook':
+      return notebookDB.deleteNotebook(req.id);
   }
 }
 
@@ -101,4 +122,5 @@ export const notebookStore = {
   getPages: (notebookId: string) => send<NotebookPage[]>({ type: 'db:getPages', notebookId }),
   putPage: (page: NotebookPage) => send<NotebookPage>({ type: 'db:putPage', page }),
   deletePage: (id: string) => send<boolean>({ type: 'db:deletePage', id }),
+  deleteNotebook: (id: string) => send<boolean>({ type: 'db:deleteNotebook', id }),
 };

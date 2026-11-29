@@ -1,4 +1,4 @@
-# GPT Notebook (v0.3)
+# GPT Notebook (v0.4)
 
 A Chrome (Manifest V3) extension that floats a realistic spiral notebook above ChatGPT and any other website.
 React + TypeScript + Vite + Tailwind CSS + Lucide icons.
@@ -24,6 +24,12 @@ React + TypeScript + Vite + Tailwind CSS + Lucide icons.
 - Highlighter with 4 colours and a thickness slider.
 - Eraser: "Rub out" (partial) or "Whole stroke", size slider (6 to 60 px) with a size cursor, "Clear ink" for the page.
 - Undo / redo for ink (Ctrl+Z, Ctrl+Y).
+
+**Student notebook tools (v0.4)**
+- **Subjects:** the 📚 button opens *My Subjects*. Create separate notebooks (English, Mathematics, Computer Science…), each with its own pages, theme and last-open page. Rename or delete them there. The subject name is the title in the header.
+- **Search:** the 🔍 button (or Ctrl+F while in the notebook) searches every page of the open subject. Results show the page number, the page title (its first line) and the matching text. Click a result to turn to that page; matches are highlighted.
+- **Images:** paste screenshots or copied pictures with Ctrl+V, drag image files onto a page, or use the 🖼 button in the toolbar. Click an image to set its size (25–100%) or remove it. You can draw on top of images with the pen.
+- **PDF export:** the ⬇ button opens the page picker: tick pages, use Select all / Clear, or type a range like `1-3, 5`. *Export PDF* opens a print view in a new tab; choose **Save as PDF** in Chrome's print dialog. Typed text, images and handwriting are included, scaled to A4.
 
 **Works on every tab (v0.3)**
 - Opens on any http/https website, not only ChatGPT.
@@ -65,7 +71,7 @@ After rebuilding, click the reload arrow on the extension card in `chrome://exte
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Type-check, then build `dist/content.js`, `dist/background.js`, manifest and icons |
+| `npm run build` | Type-check, then build `dist/content.js`, `dist/background.js`, `dist/export.html`, manifest and icons |
 | `npm run typecheck` | TypeScript only |
 | `npm run dev` | Opens `index.html`, a fake ChatGPT page, for quick UI work in a normal browser tab |
 
@@ -81,15 +87,25 @@ src/main.tsx                Shadow DOM mounting, key isolation from ChatGPT
 src/App.tsx                 Loads the notebook, handles show/hide
 src/components/             FloatingNotebook, NotebookHeader, NotebookToolbar, NotebookPage,
                             TypingEditor, DrawingCanvas, PageNavigation, ThemeSelector,
-                            SpiralBinding, PageTurn
+                            SpiralBinding, PageTurn, Panel, SubjectsPanel, SearchPanel, ExportDialog
+src/export/                 Print view for PDF export (export.html, built as an extension page)
 src/hooks/                  useNotebook (state + pages), useAutosave (debounced saving, recovery)
 src/database/notebookDB.ts  IndexedDB schema and the message-based client
 src/themes/notebookThemes.ts Themes, paper styles, page geometry
-src/utils/                  Stroke rendering, HTML sanitising, settings, ids
+src/utils/                  Stroke rendering, HTML sanitising, search text, images, settings, ids
 ```
 
 ## Data
 
-- Notes and drawings: IndexedDB database `gpt-notebook` in the extension's origin (stores `notebooks`, `pages`). Drawings are saved as vector strokes, so they stay sharp when the window is resized.
+- Notes, images and drawings: IndexedDB database `gpt-notebook` in the extension's origin (stores `notebooks` = subjects, `pages`). Images are stored inside the page, scaled to at most 1600 px. Drawings are saved as vector strokes, so they stay sharp when the window is resized.
 - Window and tool settings: `chrome.storage.local`, key `gptNotebook:ui`.
 - Removing the extension deletes both.
+
+## Updating from an older version (keeps your notes)
+
+1. Build the new version (or use the `dist` folder from the zip).
+2. Copy the new `dist` files over the `dist` folder Chrome already loads (replace all).
+3. In `chrome://extensions`, click the reload ⟳ arrow on the GPT Notebook card.
+4. Refresh your open tabs.
+
+Do not click *Remove*: removing the extension deletes its saved notes.

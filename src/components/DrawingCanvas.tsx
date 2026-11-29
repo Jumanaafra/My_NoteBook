@@ -12,9 +12,10 @@ interface Props {
   size: number;
   eraserMode: EraserMode;
   onChange?: (strokes: Stroke[]) => void;
+  pixelRatio?: number;
 }
 
-export default function DrawingCanvas({ strokes, active, tool, color, size, eraserMode, onChange }: Props) {
+export default function DrawingCanvas({ strokes, active, tool, color, size, eraserMode, onChange, pixelRatio }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -66,7 +67,7 @@ export default function DrawingCanvas({ strokes, active, tool, color, size, eras
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = pixelRatio ?? (window.devicePixelRatio || 1);
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       if (w === dims.current.w && h === dims.current.h && dpr === dims.current.dpr) return;
@@ -81,7 +82,7 @@ export default function DrawingCanvas({ strokes, active, tool, color, size, eras
     ro.observe(wrap);
     resize();
     return () => ro.disconnect();
-  }, [rebuild]);
+  }, [rebuild, pixelRatio]);
 
   useEffect(() => {
     rebuild();

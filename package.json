@@ -1,15 +1,16 @@
 {
   "name": "gpt-notebook",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A realistic notebook that floats above any website.",
   "type": "module",
   "scripts": {
     "dev": "vite --mode preview",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build --mode content && vite build --mode background",
+    "build": "tsc --noEmit && vite build --mode content && vite build --mode background && vite build --mode export",
     "build:content": "vite build --mode content",
-    "build:background": "vite build --mode background"
+    "build:background": "vite build --mode background",
+    "build:export": "vite build --mode export"
   },
   "dependencies": {
     "lucide-react": "^1.80.0",
